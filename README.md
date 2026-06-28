@@ -1,58 +1,147 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# HydroSmart AI 🌿🤖
+### Smart Farming & IoT Hydroponics Management System with AI Integration
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**HydroSmart AI** adalah platform web modern untuk monitoring dan otomasi sistem pertanian hidroponik berbasis IoT (Internet of Things) yang diintegrasikan dengan kecerdasan buatan. Aplikasi ini menggabungkan analisis **K-Means Clustering** untuk profiling kondisi lingkungan hidroponik dan algoritma klasifikasi **Random Forest** untuk kendali aktuator/pompa secara cerdas.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🚀 Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. **Monitoring Parameter Real-Time**: Pemantauan 6 parameter krusial hidroponik:
+   * 🧪 Derajat Keasaman Air (pH)
+   * 🧂 Kepekatan Larutan Nutrisi (TDS - PPM)
+   * 💧 Ketinggian Wadah Air (Water Level)
+   * 🌡️ Suhu Udara Lingkungan (DHT Temp)
+   * 🌫️ Kelembapan Udara Lingkungan (DHT Humidity)
+   * 🌡️ Suhu Larutan Air (Water Temp)
+2. **K-Means Clustering Profiling**: Sistem mengelompokkan kondisi lingkungan hidroponik menjadi 4 klaster utama secara otomatis:
+   * **Cluster 0**: Kondisi Optimal (Nutrisi Stabil)
+   * **Cluster 1**: Nutrisi Rendah & Air Melimpah
+   * **Cluster 2**: Nutrisi Pekat & Air Menyusut
+   * **Cluster 3**: Kelebihan Nutrisi (TDS Sangat Tinggi)
+3. **Smart Actuator Control (Random Forest)**: Pengambilan keputusan nyala/mati otomatis untuk 4 aktuator berdasarkan prediksi model machine learning:
+   * 🚰 Pompa Air Bersih (`add_water`)
+   * 🧪 Pompa Cairan Nutrisi (`nutrients_adder`)
+   * 🍋 Pompa Penurun pH (`pH_reducer`)
+   * 🌫️ Humidifier Kabut (`humidifier`)
+4. **Robust Fallback Mechanism**: Ketahanan sistem tinggi. Jika Flask Microservice Python offline, Laravel otomatis mendeteksi kegagalan koneksi dan mengalihkan logika kendali ke *Rule-Based Simulation* agar aplikasi tetap berjalan normal.
+5. **Manajemen Pengguna & CRUD Sensor (Admin Only)**: Hak akses khusus admin untuk mengelola dataset sensor dan akun operator.
+6. **Simulasi Prediksi Manual & Log Riwayat**: Operator dapat mencoba memasukkan data sensor secara manual untuk simulasi dan mencatat riwayat hasil keputusan pompa.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 🛠️ Tech Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Backend & Frontend (Web App)
+* **Framework**: Laravel 12 & Inertia.js (React)
+* **CSS Styling**: Vanilla CSS & TailwindCSS (Modern Dark/Light Mode & Glassmorphism)
+* **Database**: SQLite (dapat dikonfigurasi ke MySQL/PostgreSQL)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Machine Learning Service (Python Microservice)
+* **Python**: Versi 3.8+
+* **Framework API**: Flask
+* **Libraries**: `scikit-learn`, `joblib`, `numpy`, `pandas`
+* **Models**: 4 model Random Forest terlatih dalam format `.joblib`
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## 🗺️ Entity Relationship Diagram (ERD)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Sistem menggunakan relasi antartabel database sebagai berikut:
 
-```bash
-composer require laravel/boost --dev
+```mermaid
+erGuide
+erDiagram
+    USERS ||--o{ PREDICTION_HISTORIES : "melakukan"
+    
+    USERS {
+        bigint id PK
+        string name "Nama Pengguna"
+        string email UK "Email unik untuk login"
+        string password "Password terenkripsi"
+        string role "Peran wewenang: admin | user"
+        timestamp created_at
+        timestamp updated_at
+    }
 
-php artisan boost:install
+    SENSOR_DATA {
+        bigint id PK
+        double pH "Derajat keasaman larutan"
+        integer TDS "Kepekatan nutrisi larutan"
+        double water_level "Ketinggian bak air"
+        double DHT_temp "Suhu udara lingkungan"
+        double DHT_humidity "Kelembapan udara"
+        double water_temp "Suhu air larutan"
+        integer cluster "Indeks klaster K-Means (0-3)"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PREDICTION_HISTORIES {
+        bigint id PK
+        bigint user_id FK "Relasi ke tabel users"
+        double pH "Input pH Air"
+        integer TDS "Input kepekatan TDS"
+        double water_level "Input Tinggi Air"
+        double DHT_temp "Input Suhu Udara"
+        double DHT_humidity "Input Kelembapan"
+        double water_temp "Input Suhu Air"
+        boolean add_water "Output pompa air"
+        boolean nutrients_adder "Output pompa nutrisi"
+        boolean pH_reducer "Output pH reducer"
+        boolean humidifier "Output humidifier"
+        timestamp created_at
+        timestamp updated_at
+    }
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## 💻 Cara Menjalankan Aplikasi Secara Lokal
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Ikuti langkah-langkah di bawah untuk menjalankan ekosistem aplikasi ini:
 
-## Code of Conduct
+### 1. Persiapan Proyek Web (Laravel & React)
+Buka terminal baru di folder utama proyek, kemudian jalankan:
+```bash
+# Pasang dependensi PHP (Composer)
+composer install
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Salin konfigurasi environment & atur database
+copy .env.example .env
+php artisan key:generate
 
-## Security Vulnerabilities
+# Lakukan migrasi skema tabel & seeder admin default
+php artisan migrate --seed
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# Pasang dependensi NodeJS (React)
+npm install
 
-## License
+# Jalankan server aset hot-reload Vite
+npm run dev
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Buka terminal kedua dan jalankan server lokal Laravel:
+```bash
+php artisan serve
+```
+Aplikasi Laravel kini aktif di: `http://127.0.0.1:8000`.
+
+### 2. Persiapan Python Machine Learning Service
+Buka terminal ketiga di folder utama proyek, kemudian jalankan:
+```bash
+# Masuk ke direktori python / persiapkan requirements
+pip install -r python/requirements.txt
+
+# Jalankan Flask microservice untuk inferensi Random Forest
+python python/predict_service.py
+```
+Flask Microservice kini aktif mendengarkan di: `http://127.0.0.1:5000`.
+
+---
+
+## 📂 Dokumentasi Tambahan
+
+Untuk panduan yang lebih mendalam, silakan baca dokumentasi proyek berikut:
+* 📁 **[Dokumentasi Halaman & Rute URL](pages_documentation.md)**
+* 📁 **[Dokumentasi Database & Spesifikasi Kolom](database_documentation.md)**
