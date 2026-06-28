@@ -44,59 +44,6 @@
 * **Models**: 4 model Random Forest terlatih dalam format `.joblib`
 
 ---
-
-## 🗺️ Entity Relationship Diagram (ERD)
-
-Sistem menggunakan relasi antartabel database sebagai berikut:
-
-```mermaid
-erGuide
-erDiagram
-    USERS ||--o{ PREDICTION_HISTORIES : "melakukan"
-    
-    USERS {
-        bigint id PK
-        string name "Nama Pengguna"
-        string email UK "Email unik untuk login"
-        string password "Password terenkripsi"
-        string role "Peran wewenang: admin | user"
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    SENSOR_DATA {
-        bigint id PK
-        double pH "Derajat keasaman larutan"
-        integer TDS "Kepekatan nutrisi larutan"
-        double water_level "Ketinggian bak air"
-        double DHT_temp "Suhu udara lingkungan"
-        double DHT_humidity "Kelembapan udara"
-        double water_temp "Suhu air larutan"
-        integer cluster "Indeks klaster K-Means (0-3)"
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    PREDICTION_HISTORIES {
-        bigint id PK
-        bigint user_id FK "Relasi ke tabel users"
-        double pH "Input pH Air"
-        integer TDS "Input kepekatan TDS"
-        double water_level "Input Tinggi Air"
-        double DHT_temp "Input Suhu Udara"
-        double DHT_humidity "Input Kelembapan"
-        double water_temp "Input Suhu Air"
-        boolean add_water "Output pompa air"
-        boolean nutrients_adder "Output pompa nutrisi"
-        boolean pH_reducer "Output pH reducer"
-        boolean humidifier "Output humidifier"
-        timestamp created_at
-        timestamp updated_at
-    }
-```
-
----
-
 ## 💻 Cara Menjalankan Aplikasi Secara Lokal
 
 Ikuti langkah-langkah di bawah untuk menjalankan ekosistem aplikasi ini:
