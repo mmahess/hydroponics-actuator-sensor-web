@@ -24,15 +24,13 @@ class PredictionHistory extends Model
 {
     protected $table = 'prediction_histories';
 
-    // Otomatis lampirkan properti dinamis ini ketika model diubah menjadi JSON (Inertia React)
+    // Dynamic cluster attributes
     protected $appends = ['cluster', 'cluster_name', 'cluster_description'];
 
-    /**
-     * Accessor untuk mendapatkan indeks cluster secara dinamis berbasis K-Means.
-     */
+    // Dynamic K-Means cluster accessor
     public function getClusterAttribute(): int
     {
-        // Koordinat pusat klaster (Centroid) dari analisis K-Means
+        // Centroids from K-Means
         $centroids = [
             0 => ['pH' => 5.63, 'TDS' => 996.05,  'water' => 1.00, 'temp' => 24.48, 'humid' => 68.01, 'wTemp' => 21.55],
             1 => ['pH' => 5.73, 'TDS' => 772.02,  'water' => 2.00, 'temp' => 23.24, 'humid' => 74.06, 'wTemp' => 21.51],
@@ -44,7 +42,7 @@ class PredictionHistory extends Model
         $minDistance = INF;
 
         foreach ($centroids as $clusterId => $center) {
-            // Hitung jarak Euclidean dengan normalisasi skala TDS (dibagi 500) agar seimbang
+            // Euclidean distance with scaled TDS
             $distance = sqrt(
                 pow($this->pH - $center['pH'], 2) +
                 pow(($this->TDS - $center['TDS']) / 500, 2) +

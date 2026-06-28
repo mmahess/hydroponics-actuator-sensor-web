@@ -2,7 +2,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 
 export default function Result({ auth, predictionLog }) {
-    // Helper untuk menentukan tema visual klaster K-Means
+    // K-Means theme helper
     const getClusterTheme = (cluster) => {
         switch (cluster) {
             case 0:
@@ -162,7 +162,7 @@ export default function Result({ auth, predictionLog }) {
                                 </div>
                             </div>
 
-                            {/* K-Means Cluster Card */}
+                            {/* K-Means Card */}
                             <div className={`bg-white dark:bg-gray-900 rounded-2xl border p-6 shadow-sm ${getClusterTheme(predictionLog.cluster).border}`}>
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="text-lg font-bold text-gray-900 dark:text-white">Analisis Profil K-Means</h3>
@@ -180,7 +180,7 @@ export default function Result({ auth, predictionLog }) {
                                         </p>
                                     </div>
                                     <p className="text-[10px] text-gray-400 leading-normal">
-                                        *Catatan Akademis: Pengelompokan ini dihitung secara dinamis berdasarkan model centroid K-Means dari 50.572 baris data sensor IoT.*
+                                        *Dihitung dinamis berdasarkan centroid K-Means dari dataset.*
                                     </p>
                                 </div>
                             </div>

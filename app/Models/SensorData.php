@@ -14,9 +14,7 @@ class SensorData extends Model
     // Otomatis lampirkan properti dinamis ini ketika model diubah menjadi JSON (Inertia React)
     protected $appends = ['cluster_name', 'cluster_description'];
 
-    /**
-     * Daftarkan event listener model untuk menghitung klaster secara otomatis sebelum disimpan.
-     */
+    // Auto-calculate cluster before saving
     protected static function booted(): void
     {
         static::saving(function (SensorData $sensorData) {
@@ -24,12 +22,10 @@ class SensorData extends Model
         });
     }
 
-    /**
-     * Hitung jarak Euclidean terdekat ke Centroid K-Means untuk menentukan nomor klaster.
-     */
+    // Calculate closest K-Means centroid
     private static function calculateClosestCluster(SensorData $data): int
     {
-        // Koordinat pusat klaster (Centroid) dari analisis K-Means
+        // Centroids from K-Means
         $centroids = [
             0 => ['pH' => 5.63, 'TDS' => 996.05,  'water' => 1.00, 'temp' => 24.48, 'humid' => 68.01, 'wTemp' => 21.55],
             1 => ['pH' => 5.73, 'TDS' => 772.02,  'water' => 2.00, 'temp' => 23.24, 'humid' => 74.06, 'wTemp' => 21.51],
@@ -41,7 +37,7 @@ class SensorData extends Model
         $minDistance = INF;
 
         foreach ($centroids as $clusterId => $center) {
-            // Hitung jarak Euclidean dengan normalisasi bobot TDS (dibagi 500) agar setara
+            // Euclidean distance with scaled TDS
             $distance = sqrt(
                 pow($data->pH - $center['pH'], 2) +
                 pow(($data->TDS - $center['TDS']) / 500, 2) +
